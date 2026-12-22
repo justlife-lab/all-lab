@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Justlife lab partner portal</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f7f7;--card:#fff;--ink:#0c2f33;--mute:#557073;--line:#cfdedd;--teal:#00756a;--on:#fff;--red:#c23b3f}
+@media(prefers-color-scheme:dark){:root{--bg:#081d20;--card:#0e2a2e;--ink:#e6f2f0;--mute:#9cbab8;--line:#24484b;--teal:#4fd1b5;--on:#06201c;--red:#ff8f91}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 16px}h1{margin:0 0 4px;font-size:1.7rem}p{color:var(--mute);margin:0 0 20px}
+input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+button,a.go{font:inherit;cursor:pointer;border:1px solid var(--teal);background:none;color:var(--teal);border-radius:6px;padding:7px 12px;text-decoration:none}
+a.go,#unlock{background:var(--teal);color:var(--on)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+form{display:grid;gap:10px;max-width:360px}#err{color:var(--red)}
+ul{list-style:none;padding:0;margin:16px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+li:first-child{border:0}.code{font-size:1.4rem;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+small{display:block;color:var(--mute)}.acts{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}
+@media(max-width:640px){li{grid-template-columns:64px 1fr}.acts{grid-column:1/-1}}
+</style></head><body><main>
+<h1>Justlife lab partner portal</h1>
+<p>Al Borg Diagnostics results logins for all partner centers.</p>
+<form id="f"><label for="pw">Team passphrase</label><input id="pw" type="password" autocomplete="off" required>
+<button id="unlock">Unlock</button><div id="err" role="alert"></div></form>
+<section id="app" hidden>
+<p>Copy the username and password, then open Al Borg and paste them in. Log out there before switching partners.</p>
+<input id="q" type="search" placeholder="Search partner name or code" aria-label="Search partners">
+<ul id="list"></ul><button id="lock">Lock</button>
+<div role="status" id="msg"></div></section></main>
+<script>
+const D={s:"CkkYwpu14ceEvEeCxD6YeQ==",i:"abHcLn2uqvUkmggA",c:"FBvfln04qfumcj7mqygEq8Ln5WZpLPRJ3ePIGWSeobBonve50KO2jnOsDMa/xxRpCwD45cKwzY73zkSZU9CyS1+F8uHxjQw1f5zshB3pSdQQOl7tYkuSQfwu+6iyGD48h0bECPiRpXdQUl9iA22FaHjasYUzkULIhpoOrJpTbu5cZlJL5uscxIfzojyYyI2Iob2PQAnIFxXab0LJySsYQgDtOKByUNWmUrCqG6s1SWHIHRFPe/Qtu49dABAF3812YV4a70OJUZL/YyUYXZ4NO5uwM2JJy2ZJ1fHZPdKPiiQo0r4w4ccRqyjktctHUuBdblvzl5nObQoVNvooN7ph4fPjo+pAkqLSGZseaAIp36Ec7o5PzZeECGP8JyzY9FW8wrm0B23yp42AExfAiKOAuEJeArPrX907GahGtRdQzDLT0e0XxhKz5QUK3+rl3F9Qgk7SMTDKWUCWI8/VhYu3jf6iEqe+i7hdx+vRs9wSyMo27RhldYAkCDk4FbMPlWzXsEIBx+IBEwePuzVXoDLycIOiAGc="},URL_="https://ldmuaeresults.alborgdx.com/";
+const $=id=>document.getElementById(id),bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let timer;
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function copy(label,value){const b=el("button","Copy "+label);b.type="button";b.onclick=async()=>{
+try{await navigator.clipboard.writeText(value);$("msg").textContent=b.textContent="Copied "+label}catch{prompt("Copy "+label,value)}
+setTimeout(()=>b.textContent="Copy "+label,1500)};return b}
+function draw(rows){for(const [code,name,area,pass] of rows){const li=el("li"),info=el("div","Justlife - "+name),acts=el("div","","acts");
+info.append(el("small",area));const a=el("a","Open portal","go");a.href=URL_;a.target="_blank";a.rel="noopener noreferrer";
+acts.append(copy("username",code),copy("password",pass),a);li.append(el("span",code,"code"),info,acts);$("list").append(li)}}
+const lock=()=>location.reload();
+const idle=()=>{clearTimeout(timer);if(!$("app").hidden)timer=setTimeout(lock,600000)};
+["click","keydown"].forEach(n=>addEventListener(n,idle));$("lock").onclick=lock;
+$("q").oninput=e=>{const q=e.target.value.toLowerCase();for(const li of $("list").children)li.hidden=!li.textContent.toLowerCase().includes(q)};
+$("f").onsubmit=async e=>{e.preventDefault();$("err").textContent="";
+try{const base=await crypto.subtle.importKey("raw",new TextEncoder().encode($("pw").value.trim()),"PBKDF2",false,["deriveKey"]);
+const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:bin(D.s),iterations:600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+draw(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:bin(D.i)},key,bin(D.c)))));
+$("pw").value="";$("f").hidden=true;$("app").hidden=false;idle()}
+catch{$("err").textContent="That passphrase didn’t work. Check it and try again."}};
+</script></body></html>
