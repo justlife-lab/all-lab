@@ -16,18 +16,26 @@ li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;
 li:first-child{border:0}.code{font-size:1.4rem;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
 small{display:block;color:var(--mute)}.acts{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}
 @media(max-width:640px){li{grid-template-columns:64px 1fr}.acts{grid-column:1/-1}}
+details{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:12px 16px;margin-bottom:20px}summary{cursor:pointer;font-weight:700}li+li{margin-top:4px}ul li+li{margin:0}
+ol li{display:list-item;border:0;padding:0}
 </style></head><body><main>
 <h1>Justlife lab partner portal</h1>
 <p>Al Borg Diagnostics results logins for all partner centers.</p>
+<details open id="guide"><summary>How to use this portal</summary><ol>
+<li>Check the booking to see which partner it belongs to.</li>
+<li>Unlock this page, find that partner and click <b>Log in</b>. Click the login button on Al Borg.</li>
+<li>Search the result with the booking’s Ref ID.</li>
+<li>If the report is released, click the client’s report in Results and download it.</li>
+<li>If it isn’t ready, Results shows “Result still not ready”. Check again later.</li>
+<li>Log out of Al Borg before opening another partner.</li></ol></details>
 <form id="f"><label for="pw">Team passphrase</label><input id="pw" type="password" autocomplete="off" required>
 <button id="unlock">Unlock</button><div id="err" role="alert"></div></form>
 <section id="app" hidden>
-<p>Copy the username and password, then open Al Borg and paste them in. Log out there before switching partners.</p>
 <input id="q" type="search" placeholder="Search partner name or code" aria-label="Search partners">
 <ul id="list"></ul><button id="lock">Lock</button>
 <div role="status" id="msg"></div></section></main>
 <script>
-const D={s:"CkkYwpu14ceEvEeCxD6YeQ==",i:"abHcLn2uqvUkmggA",c:"FBvfln04qfumcj7mqygEq8Ln5WZpLPRJ3ePIGWSeobBonve50KO2jnOsDMa/xxRpCwD45cKwzY73zkSZU9CyS1+F8uHxjQw1f5zshB3pSdQQOl7tYkuSQfwu+6iyGD48h0bECPiRpXdQUl9iA22FaHjasYUzkULIhpoOrJpTbu5cZlJL5uscxIfzojyYyI2Iob2PQAnIFxXab0LJySsYQgDtOKByUNWmUrCqG6s1SWHIHRFPe/Qtu49dABAF3812YV4a70OJUZL/YyUYXZ4NO5uwM2JJy2ZJ1fHZPdKPiiQo0r4w4ccRqyjktctHUuBdblvzl5nObQoVNvooN7ph4fPjo+pAkqLSGZseaAIp36Ec7o5PzZeECGP8JyzY9FW8wrm0B23yp42AExfAiKOAuEJeArPrX907GahGtRdQzDLT0e0XxhKz5QUK3+rl3F9Qgk7SMTDKWUCWI8/VhYu3jf6iEqe+i7hdx+vRs9wSyMo27RhldYAkCDk4FbMPlWzXsEIBx+IBEwePuzVXoDLycIOiAGc="},URL_="https://ldmuaeresults.alborgdx.com/";
+const D={s:"CkkYwpu14ceEvEeCxD6YeQ==",i:"abHcLn2uqvUkmggA",c:"FBvfln04qfumcj7mqygEq8Ln5WZpLPRJ3ePIGWSeobBonve50KO2jnOsDMa/xxRpCwD45cKwzY73zkSZU9CyS1+F8uHxjQw1f5zshB3pSdQQOl7tYkuSQfwu+6iyGD48h0bECPiRpXdQUl9iA22FaHjasYUzkULIhpoOrJpTbu5cZlJL5uscxIfzojyYyI2Iob2PQAnIFxXab0LJySsYQgDtOKByUNWmUrCqG6s1SWHIHRFPe/Qtu49dABAF3812YV4a70OJUZL/YyUYXZ4NO5uwM2JJy2ZJ1fHZPdKPiiQo0r4w4ccRqyjktctHUuBdblvzl5nObQoVNvooN7ph4fPjo+pAkqLSGZseaAIp36Ec7o5PzZeECGP8JyzY9FW8wrm0B23yp42AExfAiKOAuEJeArPrX907GahGtRdQzDLT0e0XxhKz5QUK3+rl3F9Qgk7SMTDKWUCWI8/VhYu3jf6iEqe+i7hdx+vRs9wSyMo27RhldYAkCDk4FbMPlWzXsEIBx+IBEwePuzVXoDLycIOiAGc="},URL_="https://ldmuaeresults.alborgdx.com/Login/Index/?Type=Center";
 const $=id=>document.getElementById(id),bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let timer;
 function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
@@ -35,7 +43,9 @@ function copy(label,value){const b=el("button","Copy "+label);b.type="button";b.
 try{await navigator.clipboard.writeText(value);$("msg").textContent=b.textContent="Copied "+label}catch{prompt("Copy "+label,value)}
 setTimeout(()=>b.textContent="Copy "+label,1500)};return b}
 function draw(rows){for(const [code,name,area,pass] of rows){const li=el("li"),info=el("div","Justlife - "+name),acts=el("div","","acts");
-info.append(el("small",area));const a=el("a","Open portal","go");a.href=URL_;a.target="_blank";a.rel="noopener noreferrer";
+info.append(el("small",area));const a=el("a","Log in","go");a.href=URL_;a.target="_blank";a.rel="noopener noreferrer";
+a.onclick=e=>{if(document.documentElement.dataset.autofill){e.preventDefault();postMessage({type:"jl-login",u:code,p:pass},location.origin)}
+else $("msg").textContent="Auto-fill extension not found. Use the copy buttons."};
 acts.append(copy("username",code),copy("password",pass),a);li.append(el("span",code,"code"),info,acts);$("list").append(li)}}
 const lock=()=>location.reload();
 const idle=()=>{clearTimeout(timer);if(!$("app").hidden)timer=setTimeout(lock,600000)};
