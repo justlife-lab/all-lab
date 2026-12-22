@@ -23,7 +23,7 @@ ol li{display:list-item;border:0;padding:0}
 <p>Al Borg Diagnostics results logins for all partner centers.</p>
 <details open id="guide"><summary>How to use this portal</summary><ol>
 <li>Check the booking to see which partner it belongs to.</li>
-<li>Unlock this page, find that partner and click <b>Log in</b>. Click the login button on Al Borg.</li>
+<li>Unlock this page, find that partner and click <b>Log in</b>. On Al Borg, type the center code, paste the password and log in.</li>
 <li>Search the result with the booking’s Ref ID.</li>
 <li>If the report is released, click the client’s report in Results and download it.</li>
 <li>If it isn’t ready, Results shows “Result still not ready”. Check again later.</li>
@@ -35,7 +35,7 @@ ol li{display:list-item;border:0;padding:0}
 <ul id="list"></ul><button id="lock">Lock</button>
 <div role="status" id="msg"></div></section></main>
 <script>
-const D={s:"CkkYwpu14ceEvEeCxD6YeQ==",i:"abHcLn2uqvUkmggA",c:"FBvfln04qfumcj7mqygEq8Ln5WZpLPRJ3ePIGWSeobBonve50KO2jnOsDMa/xxRpCwD45cKwzY73zkSZU9CyS1+F8uHxjQw1f5zshB3pSdQQOl7tYkuSQfwu+6iyGD48h0bECPiRpXdQUl9iA22FaHjasYUzkULIhpoOrJpTbu5cZlJL5uscxIfzojyYyI2Iob2PQAnIFxXab0LJySsYQgDtOKByUNWmUrCqG6s1SWHIHRFPe/Qtu49dABAF3812YV4a70OJUZL/YyUYXZ4NO5uwM2JJy2ZJ1fHZPdKPiiQo0r4w4ccRqyjktctHUuBdblvzl5nObQoVNvooN7ph4fPjo+pAkqLSGZseaAIp36Ec7o5PzZeECGP8JyzY9FW8wrm0B23yp42AExfAiKOAuEJeArPrX907GahGtRdQzDLT0e0XxhKz5QUK3+rl3F9Qgk7SMTDKWUCWI8/VhYu3jf6iEqe+i7hdx+vRs9wSyMo27RhldYAkCDk4FbMPlWzXsEIBx+IBEwePuzVXoDLycIOiAGc="},URL_="https://ldmuaeresults.alborgdx.com/Login/Index/?Type=Center";
+const D={s:"PYkP9Qnk/D9z/tgoyGuQ1g==",i:"L38NOsQUnw2z/bqn",c:"vXbEJseHxodIDZVABAW8fwQuUCXlaYGNk/05qyEl/lS/w+3Od3FsqXA/HKNs9iDg9pFh1KeHUNA/Ew+ae/miiBDHoLWrZjftlSTK/BIW05oG/gTQ9qqJLm/B+p9ddCgNNEyCintNXdd1YFh7oxHFkhOTu7LFrOw87YDAcFGvP3pr2TpaVrhTjjiskBAiAxVsX5QeDrfTASrSI2YZ+GcVWYXjHXZk7x+s/jna4zXb8yPtjeTfWpGFoT1UdGc7Ul8rFPjNJK45Yl2vc43t5beUMr7xdHXDG47AvUVD+c3/MmLM1S3V99MAXmvHzWDbieTg/MOIrLpRlJSGFbh00R/asZwO6PSBJFxWnco1Z21FLjJNxRr3FaoGDGo7Wi1AZ6CSSWtBZUr1kBImCAdxY6MPd3f3/fAGUR1biCeTZ8na1QG4xKmqvSelkrC024f5RKXyYSt3COvrBO8cyzhmbEkIIUX/sJrxkRAGzhFhtXbhnXIfM/fSCvoKI427XChZTuoYz99cbzHA6Hd0dxZppYdDSNF/IXQ="},URL_="https://ldmuaeresults.alborgdx.com/Login/Index/?Type=Center";
 const $=id=>document.getElementById(id),bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let timer;
 function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
@@ -44,8 +44,7 @@ try{await navigator.clipboard.writeText(value);$("msg").textContent=b.textConten
 setTimeout(()=>b.textContent="Copy "+label,1500)};return b}
 function draw(rows){for(const [code,name,area,pass] of rows){const li=el("li"),info=el("div","Justlife - "+name),acts=el("div","","acts");
 info.append(el("small",area));const a=el("a","Log in","go");a.href=URL_;a.target="_blank";a.rel="noopener noreferrer";
-a.onclick=e=>{if(document.documentElement.dataset.autofill){e.preventDefault();postMessage({type:"jl-login",u:code,p:pass},location.origin)}
-else $("msg").textContent="Auto-fill extension not found. Use the copy buttons."};
+a.onclick=()=>{navigator.clipboard?.writeText(pass).then(()=>$("msg").textContent="Password copied. On Al Borg, type "+code+" and paste the password.",()=>$("msg").textContent="Couldn’t copy. Use Copy password.")};
 acts.append(copy("username",code),copy("password",pass),a);li.append(el("span",code,"code"),info,acts);$("list").append(li)}}
 const lock=()=>location.reload();
 const idle=()=>{clearTimeout(timer);if(!$("app").hidden)timer=setTimeout(lock,600000)};
